@@ -46,6 +46,46 @@ class PendingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             add_verified(self.root, dict(self.record, checkedCount=0))
 
+    def test_only_the_paper_with_an_increase_needs_a_lookup(self):
+        other = "2402.12345"
+        self.data[other] = {"count": 2, "cluster": "456", "updated": DAY}
+        self.queue[other] = {"baseline": 1, "papers": [[fingerprint("doi", "10.1234/other")]]}
+        lookup = Mock(return_value=set())
+        reconcile(self.data, self.queue, "test", lookup)
+        lookup.assert_called_once_with("456", 2, "test")
+        self.assertEqual(self.entry["verifiedCount"], 4)
+        self.assertEqual(self.data[other]["verifiedCount"], 3)
+        self.assertEqual(self.queue[other]["baseline"], 2)
+        lookup.reset_mock()
+        reconcile(self.data, self.queue, "test", lookup)
+        lookup.assert_not_called()
+
+    def test_decrease_resets_threshold_without_a_lookup(self):
+        lookup = Mock(return_value=set())
+        for count in (2, 0):
+            self.entry["count"] = count
+            reconcile(self.data, self.queue, "test", lookup)
+            lookup.assert_not_called()
+            self.assertEqual(self.queue[PAPER]["baseline"], count)
+            self.assertEqual(self.entry["verifiedCount"], count + 1)
+        self.entry["count"] = 1
+        reconcile(self.data, self.queue, "test", lookup)
+        lookup.assert_called_once_with("123", 1, "test")
+
+    def test_failed_lookup_retries_until_the_increase_is_resolved(self):
+        self.entry["count"] = 4
+        lookup = Mock(side_effect=[TimeoutError, {fingerprint("doi", DOI)}])
+        with redirect_stdout(StringIO()):
+            reconcile(self.data, self.queue, None, lookup)
+            lookup.assert_not_called()
+            reconcile(self.data, self.queue, "test", lookup)
+        self.assertEqual(self.queue[PAPER]["baseline"], 3)
+        self.assertNotIn("verifiedCount", self.entry)
+        reconcile(self.data, self.queue, "test", lookup)
+        self.assertEqual(lookup.call_count, 2)
+        self.assertEqual(self.queue, {})
+        self.assertNotIn("verifiedCount", self.entry)
+
     def test_unrelated_increase_then_actual_match(self):
         self.entry["count"] = 4
         reconcile(self.data, self.queue, "test", lambda *_: set())
@@ -72,16 +112,19 @@ class PendingTests(unittest.TestCase):
 
     def test_missing_profile_row_prevents_removal(self):
         self.data["_check"]["missing"].append(PAPER)
+        self.entry["count"] = 4
         lookup = Mock()
         reconcile(self.data, self.queue, "test", lookup)
         lookup.assert_not_called()
-        self.assertEqual(self.entry["verifiedCount"], 4)
+        self.assertEqual(self.queue[PAPER]["baseline"], 3)
+        self.assertNotIn("verifiedCount", self.entry)
 
-    def test_only_matching_paper_removed_even_if_count_did_not_change(self):
+    def test_only_matching_paper_removed_on_increase(self):
         self.queue[PAPER]["papers"].append([fingerprint("doi", "10.1234/other")])
+        self.entry["count"] = 4
         reconcile(self.data, self.queue, "test", lambda *_: {fingerprint("title", TITLE)})
         self.assertEqual(self.queue[PAPER]["papers"], [[fingerprint("doi", "10.1234/other")]])
-        self.assertEqual(self.entry["verifiedCount"], 4)
+        self.assertEqual(self.entry["verifiedCount"], 5)
 
     def test_either_version_or_normalized_title_matches_across_pages(self):
         first = {"result_id": "a", "title": "A different article"}

@@ -53,6 +53,8 @@ The data branch is public. Its `.pending.json` contains the target ID, baseline,
 
 ### Automatic removal
 
-Add `SERPAPI_KEY` as a GitHub Actions repository secret for [Scholar citing-list queries](https://serpapi.com/google-scholar-api). Only targets with pending works and a positive current count require a query. Each check reads up to five pages of 20 results per target. When the list is complete and agrees with the profile, the Action removes matching works by DOI, arXiv ID or normalized full title. It updates the baseline for any remaining works and commits the feed and queue together. Once the queue is empty there are no further list queries.
+Add `SERPAPI_KEY` as a GitHub Actions repository secret for [Scholar citing-list queries](https://serpapi.com/google-scholar-api). The daily profile check covers all papers in one query. The Action fetches a paper’s citing list only when it has pending works and its raw Scholar count rises above its saved baseline. It reads up to five pages of 20 results for that paper.
 
-If the secret is missing, a lookup fails, or the list is incomplete, retain pending entries. A higher count alone never removes a work. In that case an unrelated new citation may temporarily be undercounted because a new Scholar citation could already include the verified work. To reconcile immediately after setting the secret, run the workflow manually.
+When the full list agrees with the profile, the Action removes matches by DOI, arXiv ID or normalized full title. It saves the new baseline even if the increase came from an unrelated work. A verified drop lowers the baseline without fetching the list, so a rebound triggers a check. If Scholar replaces one citation with another at the same count, a pending match can remain in the displayed total until the next increase.
+
+If the secret is missing, a lookup fails, or the list is incomplete, the Action keeps the pending entries and the previous baseline. It retries on the next refresh while the count is still above that baseline. Until then the site displays the larger of the Scholar count and the previously verified total to avoid counting a new citation twice.

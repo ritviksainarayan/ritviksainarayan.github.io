@@ -100,7 +100,12 @@ def reconcile(feed, queue, key=None, lookup=citing_list):
         entry = feed[paper]
         count = entry["count"]
         available = entry.get("updated") == feed["_check"]["date"] and paper not in feed["_check"]["missing"]
-        if available and count and key:
+        if available and count <= group["baseline"]:
+            # A drop resets the threshold so a rebound is checked, even from zero.
+            group["baseline"] = count
+            print(f"Scholar count for {paper} did not increase. Skipping citing-list lookup.")
+        elif available and key:
+            # Keep an increase outstanding until the full list has been verified.
             try:
                 matches = lookup(entry["cluster"], count, key)
             except Exception as error:
@@ -112,7 +117,7 @@ def reconcile(feed, queue, key=None, lookup=citing_list):
                 group["baseline"] = count
                 print(f"SerpApi verified {count} citing works for {paper}. "
                       f"Pending after comparison: {len(group['papers'])}.")
-        elif available and count and not key:
+        elif available:
             print("::notice::Set SERPAPI_KEY for automatic citing-list reconciliation.")
         if not group["papers"]:
             del queue[paper]
