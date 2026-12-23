@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import unquote, urlencode
 from urllib.request import HTTPRedirectHandler, build_opener
 
@@ -102,12 +103,15 @@ def reconcile(feed, queue, key=None, lookup=citing_list):
         if available and count and key:
             try:
                 matches = lookup(entry["cluster"], count, key)
-            except Exception:
-                # Exceptions from an HTTP library may contain the API key.
-                print("::warning::Citing list unavailable or incomplete. Pending citations retained.")
+            except Exception as error:
+                # Never log an exception string or a request URL containing the key.
+                reason = f"HTTP {error.code}" if isinstance(error, HTTPError) else type(error).__name__
+                print(f"::warning::Citing list unavailable or incomplete ({reason}). Pending citations retained.")
             else:
                 group["papers"] = [ids for ids in group["papers"] if matches.isdisjoint(ids)]
                 group["baseline"] = count
+                print(f"SerpApi verified {count} citing works for {paper}. "
+                      f"Pending after comparison: {len(group['papers'])}.")
         elif available and count and not key:
             print("::notice::Set SERPAPI_KEY for automatic citing-list reconciliation.")
         if not group["papers"]:

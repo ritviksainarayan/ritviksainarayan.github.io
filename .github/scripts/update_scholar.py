@@ -4,6 +4,7 @@ import os
 from urllib.error import HTTPError
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlencode
 from urllib.request import Request, build_opener
 
 from scholar_profile import parse_profile
@@ -24,8 +25,15 @@ PAPERS = {
 }
 
 
-def fetch_profile():
-    request = Request(PROFILE, headers={
+def fetch_profile(api_key=None):
+    url = PROFILE
+    if api_key:
+        # Raw HTML lets both routes use the same article IDs and zero-count checks.
+        url = "https://serpapi.com/search?" + urlencode({
+            "engine": "google_scholar_author", "author_id": AUTHOR, "hl": "en",
+            "output": "html", "api_key": api_key,
+        })
+    request = Request(url, headers={
         "User-Agent": "RitvikSaiNarayanWebsite/1.0 (+https://ritviksainarayan.com/)",
         "Accept": "text/html",
     })
@@ -35,31 +43,44 @@ def fetch_profile():
         return response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
 
 
-def refresh(previous, today, fetch=fetch_profile):
-    """Dates belong to successful observations, never to failed attempts."""
-    result = {k: previous[k] for k in PAPERS if k in previous}
+def profile_rows(fetch, source):
     try:
         rows = parse_profile(fetch())
     except HTTPError as error:
-        print(f"::warning::Google Scholar returned HTTP {error.code}. No redirects or retries attempted.")
-        rows = {}
+        print(f"::warning::{source} returned HTTP {error.code}.")
+        return {}
     except Exception as error:
-        print(f"::warning::Profile unavailable ({type(error).__name__})")
-        rows = {}
-    observations = {k: rows.get(f"{AUTHOR}:{key}", (None, None)) for k, key in PAPERS.items()}
-    # An interstitial or a blank table must not erase the last observation.
-    if not any(count for count, _ in observations.values()):
-        observations = {}
-    verified = []
+        # A request exception can include the full URL, including the secret.
+        print(f"::warning::{source} unavailable ({type(error).__name__}).")
+        return {}
+    valid = {}
+    for paper, article in PAPERS.items():
+        count, cluster = rows.get(f"{AUTHOR}:{article}", (None, None))
+        if count is not None:
+            valid[paper] = (count, cluster)
+    # A blank or all-zero response is not reliable for this profile.
+    if not any(count for count, _ in valid.values()):
+        print(f"::warning::{source} returned no reliable profile rows.")
+        return {}
+    print(f"{source} verified {len(valid)} of {len(PAPERS)} profile rows.")
+    return valid
+
+
+def refresh(previous, today, fetch=fetch_profile, *, api_key=None):
+    """Dates belong to successful observations, never to failed attempts."""
+    result = {k: previous[k] for k in PAPERS if k in previous}
+    observations = {}
+    if api_key:
+        observations = profile_rows(lambda: fetch(api_key), "SerpApi")
+    if len(observations) < len(PAPERS):
+        for paper, value in profile_rows(fetch, "Google Scholar").items():
+            observations.setdefault(paper, value)
     for paper, (count, cluster) in observations.items():
-        if count is None:
-            continue
         entry = {"count": count, "updated": today}
         if cluster:
             entry["cluster"] = cluster
         result[paper] = entry
-        verified.append(paper)
-    missing = sorted(set(PAPERS) - set(verified))
+    missing = sorted(set(PAPERS) - set(observations))
     result["_check"] = {"date": today, "missing": missing}
     return result
 
@@ -68,6 +89,7 @@ def main():
     path = Path("citations.json")
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     queue = read_queue(path.parent, PAPERS)
+    api_key = os.getenv("SERPAPI_KEY", "").strip()
     today = datetime.now(timezone.utc).date().isoformat()
     # Skip a second scheduled request if a manual or local check already succeeded.
     if os.getenv("GITHUB_EVENT_NAME") == "schedule" and all(
@@ -76,8 +98,8 @@ def main():
         print("Today's snapshot is already complete.")
         data = previous
     else:
-        data = refresh(previous, today)
-    reconcile(data, queue, os.getenv("SERPAPI_KEY"))
+        data = refresh(previous, today, api_key=api_key)
+    reconcile(data, queue, api_key)
     save_snapshot(path.parent, data, queue)
     missing = data["_check"]["missing"]
     print(f"Verified {len(PAPERS)-len(missing)} of {len(PAPERS)} papers on {today}.")

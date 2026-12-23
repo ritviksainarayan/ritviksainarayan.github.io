@@ -2,7 +2,7 @@
 
 [Update Google Scholar citations](https://github.com/ritviksainarayan/ritviksainarayan.github.io/actions/workflows/scholar-citations.yml) checks the [public profile](https://scholar.google.com/citations?user=sLscPDIAAAAJ&hl=en) once at 06:17 UTC each day. It also runs when its code changes on main. Use **Run workflow** on main for a manual refresh.
 
-The job writes [citations.json](https://raw.githubusercontent.com/ritviksainarayan/ritviksainarayan.github.io/scholar-citations/citations.json) to the dedicated scholar-citations branch with the built-in GitHub token. It needs no personal token or API key. The site reads this small file when Research opens. Each paper's date records the last successful check, even if the count stayed the same. The count and date saved in the site are available offline.
+The job writes [citations.json](https://raw.githubusercontent.com/ritviksainarayan/ritviksainarayan.github.io/scholar-citations/citations.json) to the dedicated scholar-citations branch with the built-in GitHub token. When configured, the Action uses one [SerpApi author query](https://serpapi.com/google-scholar-author-api) per refresh. It checks the public Scholar profile directly if the key is absent or the author response is incomplete. The site reads this small file when Research opens. Each paper's date records the last successful check, even if the count stayed the same. The count and date saved in the site are available offline.
 
 ## If an update is late
 
