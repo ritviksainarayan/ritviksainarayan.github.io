@@ -1,0 +1,64 @@
+name: Update Google Scholar citations
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/scholar-citations.yml'
+      - '.github/scripts/*scholar*.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scholar-citations
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ritviksainarayan/ritviksainarayan.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the Scholar parser and data preservation
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*scholar*.py' -v
+      - name: Load the last verified counts
+        run: |
+          ref=refs/heads/scholar-citations
+          remote=$(git ls-remote --heads origin "$ref")
+          if [[ -n "$remote" ]]; then
+            git fetch --no-tags --depth=1 origin "$ref"
+            test "$(git ls-tree --name-only FETCH_HEAD)" = citations.json
+            git show FETCH_HEAD:citations.json > citations.json
+            echo "PREVIOUS=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          fi
+      - name: Check the public profile once
+        run: python3 .github/scripts/update_scholar.py
+      - name: Publish the daily snapshot on the data branch
+        run: |
+          blob=$(git hash-object -w citations.json)
+          tree=$(printf '100644 blob %s\tcitations.json\n' "$blob" | git mktree)
+          parent=()
+          if [[ -n "$PREVIOUS" ]]; then
+            if [[ "$tree" == "$(git rev-parse "$PREVIOUS^{tree}")" ]]; then exit 0; fi
+            parent=(-p "$PREVIOUS")
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Record Google Scholar check for $(date -u +%F)")
+          git push origin "$commit:refs/heads/scholar-citations"
+      - name: Flag incomplete checks after preserving previous counts
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          with open("citations.json") as f:
+              missing = json.load(f)["_check"]["missing"]
+          if missing:
+              sys.exit("Scholar could not verify " + ", ".join(missing) + ". Previous observations retained.")
+          PY
