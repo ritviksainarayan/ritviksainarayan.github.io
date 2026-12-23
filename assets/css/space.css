@@ -107,7 +107,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 #leave:is(:hover,:focus-visible) { background:#ffe3be; }
 #leave:active { background:#edb97d; }
 .playback { grid-column:2; }
-#toggle { width:44px; display:grid; place-items:center; color:#e3e9f2; }
+#toggle { width:48px; height:48px; display:grid; place-items:center; color:#e3e9f2; }
 #toggle.replay svg { display:none; }
 #toggle.replay::after { content:'replay'; }
 .dropdown.watch { grid-column:3; }
