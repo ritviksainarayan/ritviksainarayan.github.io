@@ -57,8 +57,14 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, sys
+          from datetime import date, timedelta
           with open("citations.json") as f:
-              missing = json.load(f)["_check"]["missing"]
-          if missing:
-              sys.exit("Scholar could not verify " + ", ".join(missing) + ". Previous observations retained.")
+              feed = json.load(f)
+          check = feed["_check"]
+          yesterday = (date.fromisoformat(check["date"]) - timedelta(days=1)).isoformat()
+          stale = [key for key in check["missing"] if feed.get(key, {}).get("updated", "") < yesterday]
+          if stale:
+              sys.exit("No recent verified count for " + ", ".join(stale))
+          if check["missing"]:
+              print("::warning::Incomplete check. Last verified observations retained.")
           PY

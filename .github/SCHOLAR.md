@@ -6,9 +6,13 @@ The job writes [citations.json](https://raw.githubusercontent.com/ritviksainaray
 
 ## If an update is late
 
-The feed’s `_check` entry records the attempt date and any paper IDs that could not be verified. The job flags incomplete checks in Actions and keeps the last verified values. If Google returns a challenge, leave it for the next scheduled check. For a persistent mismatch, check the profile's article links and run the tests with `python3 -B -m unittest discover -s .github/scripts` on Python 3.10 or newer.
+The feed’s `_check` entry records the attempt date and any paper IDs that could not be verified. The job warns on an incomplete check and fails if any missing count is older than yesterday. Neither case replaces a previous count with zero. If Google returns a challenge, leave it for the next scheduled check. For a persistent mismatch, check the profile's article links and run the tests with `python3 -B -m unittest discover -s .github/scripts` on Python 3.10 or newer.
 
 Each new day's check creates a dated snapshot on the data branch. Repeating an identical check on the same day creates no duplicate commit. [GitHub may disable scheduled runs after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). If GitHub disables the schedule, select **Enable workflow** and **Run workflow** on its Actions page.
+
+## Local recovery
+
+`python3 -B .github/scripts/publish_if_stale.py` checks whether every paper already has a verified count for today (UTC). If so, it exits before contacting Scholar. Otherwise it checks the public profile once and pushes only the recovered citation data using the local Git login. It works in a temporary checkout and never publishes local site edits. It requires Python 3.10 or newer and write access to the data branch. On macOS, use `SSL_CERT_FILE=/etc/ssl/cert.pem` if Python needs the system certificate bundle.
 
 ## Adding a paper
 

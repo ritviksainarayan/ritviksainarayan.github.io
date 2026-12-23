@@ -1,5 +1,7 @@
 """Refresh the seven paper counts from one public Google Scholar profile."""
 import json
+import os
+from urllib.error import HTTPError
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -42,6 +44,9 @@ def refresh(previous, today, fetch=fetch_profile):
     result = {k: previous[k] for k in PAPERS if k in previous}
     try:
         rows = parse_profile(fetch())
+    except HTTPError as error:
+        print(f"::warning::Google Scholar returned HTTP {error.code}. No redirects or retries attempted.")
+        rows = {}
     except Exception as error:
         print(f"::warning::Profile unavailable ({type(error).__name__})")
         rows = {}
@@ -67,6 +72,12 @@ def main():
     path = Path("citations.json")
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     today = datetime.now(timezone.utc).date().isoformat()
+    # Skip a second scheduled request if a manual or local check already succeeded.
+    if os.getenv("GITHUB_EVENT_NAME") == "schedule" and all(
+        previous.get(k, {}).get("updated") == today for k in PAPERS
+    ) and previous.get("_check", {}).get("missing") == []:
+        print("Today's snapshot is already complete.")
+        return
     data = refresh(previous, today)
     path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     missing = data["_check"]["missing"]
