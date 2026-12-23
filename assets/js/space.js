@@ -543,11 +543,19 @@ function renderContact(el) {
       const x=cx+p.x, y=cy+p.y, r=p.b.rad;
       if (detected.includes(p.b)) draw(p,x,y,r);
       else {
-        // A planet too faint to detect still blocks a bright source.
         p.b.button.style.visibility='hidden';
-        if (drawn.some(q=>Math.hypot(x-q.x,y-q.y)<q.r+r)) {
-          ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fillStyle='#010205'; ctx.fill();
+        if (!drawn.some(q=>Math.hypot(x-q.x,y-q.y)<q.r+r)) continue;
+        // X-ray dark planets block only the emitting disks behind them.
+        // Clip at the limb so first and last contact leave the glow intact.
+        ctx.save();
+        ctx.beginPath();
+        for (const q of drawn) {
+          ctx.moveTo(q.x+q.r,q.y);
+          ctx.arc(q.x,q.y,q.r,0,TAU);
         }
+        ctx.clip();
+        ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fillStyle='#010205'; ctx.fill();
+        ctx.restore();
       }
     }
     if (mode==='transit') {
