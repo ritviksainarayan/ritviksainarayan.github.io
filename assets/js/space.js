@@ -635,7 +635,7 @@ function renderContact(el) {
     const text=lensDone?'Replay microlensing event':paused?'Play motion':'Pause motion';
     play.setAttribute('aria-label',text); play.title=text;
     play.classList.toggle('replay',lensDone);
-    play.querySelector('path').setAttribute('d',paused?'M4 1L15 8L4 15Z':'M3 2h3v12H3zm7 0h3v12h-3z');
+    play.querySelector('path').setAttribute('d',paused?'M8 0L43 22L8 44Z':'M6 0h10v44H6zM28 0h10v44H28z');
     lastFrame=null;
   }
   play.onclick=()=>{
