@@ -144,14 +144,18 @@ function showCitations(box, entry) {
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==entry.updated) return;
   const stamp = box.querySelector('time');
   if (stamp.dateTime && stamp.dateTime > entry.updated) return;
-  box.querySelector('strong').textContent = entry.count.toLocaleString('en-US');
-  box.querySelector('.citation-label').textContent = entry.count === 1 ? 'citation' : 'citations';
+  const supplemented = Number.isSafeInteger(entry.verifiedCount) && entry.verifiedCount > entry.count;
+  const count = supplemented ? entry.verifiedCount : entry.count;
+  box.querySelector('strong').textContent = count.toLocaleString('en-US');
+  box.querySelector('.citation-label').textContent = count === 1 ? 'citation' : 'citations';
   stamp.dateTime = entry.updated;
   stamp.textContent = 'Updated: '+date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
   if (typeof entry.cluster === 'string' && /^[0-9]{1,20}$/.test(entry.cluster)) {
     box.querySelector('.citation-link').href = 'https://scholar.google.com/scholar?oi=bibs&hl=en&cites='+entry.cluster;
   }
-  box.title = 'Google Scholar citation count';
+  box.title = supplemented
+    ? 'Includes independently verified citations. Open the Google Scholar list.'
+    : 'Google Scholar citation count';
   box.hidden = false;
 }
 
@@ -175,6 +179,10 @@ function renderResearch(el) {
     return `<span class="abridged">${short}</span><span class="unabridged" hidden>${full}</span>
       <button type="button" class="author-toggle" aria-expanded="false">All ${authors.length} authors</button>`;
   }
+  function finding(label, text) {
+    if (!Array.isArray(text)) return `<h4>${label}</h4><p>${typeset(text)}</p>`;
+    return `<h4>${label}s</h4><ol>${text.map(item => `<li>${typeset(item)}</li>`).join('')}</ol>`;
+  }
   function article(p) {
     const id = p.arxiv.split('v')[0];
     const source = 'https://arxiv.org/abs/'+id;
@@ -196,18 +204,18 @@ function renderResearch(el) {
           <div class="citation-info" data-arxiv="${id}" hidden>
             <a class="citation-link" href="${scholar}" ${external}>
               <strong></strong> <span class="citation-label"></span>
-              <span class="visually-hidden"> for ${p.subject} on Google Scholar</span>
+              <span class="visually-hidden"> for ${p.subject}. Open the Google Scholar list</span>
             </a>
             <time></time>
           </div>
           <div class="paper-findings">
-            <div class="finding"><h4>Central Question</h4><p>${p.question}</p></div>
-            <div class="finding result"><h4>Result</h4><p>${typeset(p.result)}</p></div>
+            <div class="finding">${finding('Central Question', p.question)}</div>
+            <div class="finding result">${finding('Result', p.result)}</div>
           </div>
         </div>
         <figure class="paper-plot ${p.width < p.height ? 'portrait' : p.width === p.height ? 'square' : 'landscape'}">
           <button type="button" class="expand-plot" aria-label="Enlarge ${p.subject} figure ${p.figure}" aria-haspopup="dialog">
-            <img src="assets/img/research/${p.id}.png" loading="lazy" decoding="async"
+            <img src="assets/img/research/${p.id}.png?fig=${p.figure}" loading="lazy" decoding="async"
                  width="${p.width}" height="${p.height}" alt="${p.alt}">
             <span class="expand-glyph">${expand}</span>
           </button>

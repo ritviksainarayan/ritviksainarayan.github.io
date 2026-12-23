@@ -1,6 +1,6 @@
 // Publication metadata and a saved fallback for the daily Google Scholar feed.
 // Figure pages refer to the specified arXiv revisions. Dates use journal issues.
-// Counts checked on https://scholar.google.com/citations?user=sLscPDIAAAAJ&hl=en
+// count is from Google Scholar. verifiedCount is an independently checked total.
 // Keep Scholar cluster IDs as strings to preserve all digits.
 const researchTopics = [
   {
@@ -32,7 +32,8 @@ const researchTopics = [
         "summary": "We couple the binary evolution of TOI‑5882 to the subgiant’s linear tidal response. Classical equilibrium tides underestimate the rate of change of the star’s angular momentum by orders of magnitude. Nonresonant dissipation of internal gravity waves drives the early inspiral. Resonance crossings dominate as the subgiant approaches Roche-lobe overflow.",
         "citations": {
           "count": 3,
-          "updated": "2026-12-22"
+          "verifiedCount": 4,
+          "updated": "2026-12-23"
         },
         "scholarCluster": "12841144354699666887"
       },
@@ -168,14 +169,22 @@ const researchTopics = [
         "journal": "The Astronomical Journal",
         "arxiv": "2509.12315v2",
         "doi": "10.3847/1538-3881/ae2d14",
-        "question": "What do the spectroscopic binary fraction and period–eccentricity distribution of NGC 188 reveal about tidal evolution?",
-        "result": "We derived 35 new spectroscopic binary orbits. After correcting for incompleteness, we infer a binary fraction of (33.1 ± 3.8)% for P < 10⁴ days and a main-sequence circularization period of 14.4{+0.14/−0.11} days.",
-        "figure": 6,
-        "page": 19,
+        "question": [
+          "How common are binaries among main-sequence stars in NGC 188?",
+          "How do the orbital periods of red giant binaries compare with those of main-sequence binaries?",
+          "Could mass transfer from red giants produce blue stragglers and blue lurkers?"
+        ],
+        "result": [
+          "With nearly three decades of WIYN and APOGEE‑2 radial velocities, we derived 35 new single-lined spectroscopic binary orbits. The completeness-corrected main-sequence binary frequency is (33.1 ± 3.8)% for P < 10⁴ days.",
+          "We find a deficit of short-period red giant binaries. The shortest observed orbital period increases as the primary expands.",
+          "This deficit is consistent with mass transfer producing some of the cluster’s blue stragglers and blue lurkers. A nearly circular 940-day orbit and an ultraviolet excess make WOCS 3953 a blue lurker candidate."
+        ],
+        "figure": 8,
+        "page": 20,
         "width": 1080,
         "height": 1080,
-        "caption": "The fitted circularization function (purple) traces eccentricity as a function of orbital period for main-sequence binaries.",
-        "alt": "Short-period binaries in NGC 188 have nearly circular orbits. Triangles mark new orbital solutions and circles mark previously published orbits.",
+        "caption": "Orbital period versus primary surface gravity in NGC 188. The dashed line marks the onset of Roche-lobe overflow for equal-mass binaries.",
+        "alt": "The minimum orbital period rises as surface gravity decreases from main-sequence stars (yellow) to subgiants and red giants (red). Blue marks asymptotic giants. Triangles indicate lower limits on orbital period.",
         "date": "2026-02",
         "volume": "171, 102",
         "summary": "We combine WIYN and APOGEE-2 radial velocities with Gaia DR3 astrometry to reassess membership and orbital properties in this 6.4 ± 0.2 Gyr open cluster. The extended time series nearly doubles the previous survey baseline. The deficit of short-period giant binaries suggests that mass transfer may have produced some of the cluster’s blue stragglers and blue lurkers.",

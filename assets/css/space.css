@@ -531,10 +531,14 @@ a { color: inherit; }
 }
 .finding.result { --accent:#ffd2a2; }
 .paper h4 { font:500 1rem/1.35 var(--heading); color:var(--accent,#f8faff); margin-bottom:.3rem; }
-.finding p {
+.finding :is(p,ol) {
   font:400 clamp(.945rem,1.2vw,1.01rem)/1.5 var(--body);
   color:#e7ebf3; text-wrap:pretty;
 }
+.finding ol { padding-left:1.3em; }
+.finding li { padding-left:.14em; }
+.finding li + li { margin-top:.42em; }
+.finding li::marker { color:var(--accent); font:400 .9em var(--heading); }
 .estimate { white-space:nowrap; }
 .bounds { display:inline-flex; flex-direction:column; vertical-align:middle; margin:0 .1em; }
 .bounds :is(sup,sub) { font-size:.69em; line-height:1; }

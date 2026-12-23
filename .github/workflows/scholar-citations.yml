@@ -34,16 +34,25 @@ jobs:
           remote=$(git ls-remote --heads origin "$ref")
           if [[ -n "$remote" ]]; then
             git fetch --no-tags --depth=1 origin "$ref"
-            test "$(git ls-tree --name-only FETCH_HEAD)" = citations.json
+            files=$(git ls-tree --name-only FETCH_HEAD)
+            if [[ "$files" == $'.pending.json\ncitations.json' ]]; then
+              git show FETCH_HEAD:.pending.json > .pending.json
+            elif [[ "$files" != citations.json ]]; then
+              echo "Unexpected files in the citation branch."
+              exit 1
+            fi
             git show FETCH_HEAD:citations.json > citations.json
             echo "PREVIOUS=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
           fi
-      - name: Check the public profile once
+      - name: Check the profile and reconcile verified citations
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python3 .github/scripts/update_scholar.py
       - name: Publish the daily snapshot on the data branch
         run: |
           blob=$(git hash-object -w citations.json)
-          tree=$(printf '100644 blob %s\tcitations.json\n' "$blob" | git mktree)
+          pending=$(git hash-object -w .pending.json)
+          tree=$(printf '100644 blob %s\t.pending.json\n100644 blob %s\tcitations.json\n' "$pending" "$blob" | git mktree)
           parent=()
           if [[ -n "$PREVIOUS" ]]; then
             if [[ "$tree" == "$(git rev-parse "$PREVIOUS^{tree}")" ]]; then exit 0; fi

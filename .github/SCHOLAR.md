@@ -12,8 +12,47 @@ Each new day's check creates a dated snapshot on the data branch. Repeating an i
 
 ## Local recovery
 
-`python3 -B .github/scripts/publish_if_stale.py` checks whether every paper already has a verified count for today (UTC). If so, it exits before contacting Scholar. Otherwise it checks the public profile once and pushes only the recovered citation data using the local Git login. It works in a temporary checkout and never publishes local site edits. It requires Python 3.10 or newer and write access to the data branch. On macOS, use `SSL_CERT_FILE=/etc/ssl/cert.pem` if Python needs the system certificate bundle.
+`python3 -B .github/scripts/publish_if_stale.py` checks whether every paper already has a verified count for today (UTC). If so, it exits before contacting Scholar. Otherwise it checks the public profile once and pushes only the recovered citation data and any reconciled fingerprints using the local Git login. It works in a temporary checkout and never publishes local site edits. It requires Python 3.10 or newer and write access to the data branch. On macOS, use `SSL_CERT_FILE=/etc/ssl/cert.pem` if Python needs the system certificate bundle.
 
 ## Adding a paper
 
 Map its unversioned arXiv ID to the last part of `citation_for_view` in the paper's profile link in `PAPERS` in `.github/scripts/update_scholar.py`. Include the paper's Scholar cluster as a string in the website’s `scholarCluster` field. The link on the profile uses `cites=` for a cited paper. For an uncited paper, use the `cluster=` value under **All versions**. The updater reads the public profile’s first page only.
+
+## Independently verified citations
+
+Keep the existing button linked to Google Scholar. The Research page reads only `citations.json`. The `count` field is always the raw Scholar number. An optional `verifiedCount` is the total supported by the latest checked list and additional verified works. The page uses the larger value. It never adds the two counts together.
+
+For a missing citation, check the citing paper’s references and compare both its preprint and journal version against the target paper’s Scholar **Cited by** list. Supply the target arXiv ID, that list’s current count, and the citing work’s full title and identifiers. One record represents one distinct citing work. Include both identifiers when available.
+
+From the website checkout, clone the data branch in a separate temporary directory. Use a local input file outside both repositories, with this structure and the actual values substituted.
+
+```json
+{
+  "paper": "2401.12345",
+  "checkedCount": 3,
+  "title": "Full title of the citing paper",
+  "doi": "10.1234/example",
+  "arxiv": "2601.12345"
+}
+```
+
+```sh
+script="$PWD/.github/scripts/scholar_pending.py"
+input="/absolute/path/to/verified-citation.json"
+data=$(mktemp -d)
+git clone --single-branch --branch scholar-citations "$(git remote get-url origin)" "$data"
+cd "$data"
+python3 -B "$script" < "$input"
+git diff -- citations.json
+git add -- .pending.json citations.json
+git commit -m "Record independently verified citation"
+git push origin HEAD:scholar-citations
+```
+
+The data branch is public. Its `.pending.json` contains the target ID, baseline, and SHA-256 fingerprints of the normalized citing identifiers and title. Fingerprints minimize disclosure but are not encryption. Never commit the input file. The website does not fetch the queue. If the branch advanced, repeat with a fresh checkout and current list instead of forcing a push.
+
+### Automatic removal
+
+Add `SERPAPI_KEY` as a GitHub Actions repository secret for [Scholar citing-list queries](https://serpapi.com/google-scholar-api). Only targets with pending works and a positive current count require a query. Each check reads up to five pages of 20 results per target. When the list is complete and agrees with the profile, the Action removes matching works by DOI, arXiv ID or normalized full title. It updates the baseline for any remaining works and commits the feed and queue together. Once the queue is empty there are no further list queries.
+
+If the secret is missing, a lookup fails, or the list is incomplete, retain pending entries. A higher count alone never removes a work. In that case an unrelated new citation may temporarily be undercounted because a new Scholar citation could already include the verified work. To reconcile immediately after setting the secret, run the workflow manually.

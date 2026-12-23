@@ -4,9 +4,10 @@ import os
 from urllib.error import HTTPError
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request, build_opener
 
 from scholar_profile import parse_profile
+from scholar_pending import NoRedirect, read_queue, reconcile, save_snapshot
 
 AUTHOR = "sLscPDIAAAAJ"
 PROFILE = f"https://scholar.google.com/citations?user={AUTHOR}&hl=en"
@@ -21,11 +22,6 @@ PAPERS = {
     "2603.01313": "2osOgNQ5qMEC",  # KELT-20
     "2601.08985": "9yKSN-GCB0IC",  # Ursa Major
 }
-
-
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
 
 
 def fetch_profile():
@@ -71,15 +67,18 @@ def refresh(previous, today, fetch=fetch_profile):
 def main():
     path = Path("citations.json")
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    queue = read_queue(path.parent, PAPERS)
     today = datetime.now(timezone.utc).date().isoformat()
     # Skip a second scheduled request if a manual or local check already succeeded.
     if os.getenv("GITHUB_EVENT_NAME") == "schedule" and all(
         previous.get(k, {}).get("updated") == today for k in PAPERS
     ) and previous.get("_check", {}).get("missing") == []:
         print("Today's snapshot is already complete.")
-        return
-    data = refresh(previous, today)
-    path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        data = previous
+    else:
+        data = refresh(previous, today)
+    reconcile(data, queue, os.getenv("SERPAPI_KEY"))
+    save_snapshot(path.parent, data, queue)
     missing = data["_check"]["missing"]
     print(f"Verified {len(PAPERS)-len(missing)} of {len(PAPERS)} papers on {today}.")
     if missing:
