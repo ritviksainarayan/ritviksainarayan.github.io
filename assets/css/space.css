@@ -323,10 +323,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .panel-planet-name {
-  font-family: var(--body);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+  font: 400 .84rem/1.3 var(--heading);
+  letter-spacing: .15em;
   text-transform: uppercase;
 }
 
@@ -454,9 +452,6 @@ a { color: inherit; }
   backdrop-filter:none;
 }
 #panel:has(.research) .panel-header { background:var(--space-bg); }
-#panel:has(.research) .panel-header .panel-planet-name {
-  font:400 .84rem/1.3 var(--heading); letter-spacing:.15em;
-}
 .panel-inner.research {
   --ice:#9cdcff;
   max-width:1170px;
