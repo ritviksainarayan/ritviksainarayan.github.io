@@ -1,4 +1,24 @@
 {
+  "2510.23708": {
+    "baseline": 2,
+    "papers": [
+      [
+        "b4680baed9a961d9702559e7dab2df67d7e8533f4d2c72e6c09a32be7d3ede0e",
+        "5242531080f4947cb1a2dc4a4e36138f3238a942d508f7dfc1b8d2ceee0c031b",
+        "9a936d954f944e144c224100556ac0e9f117878510889a9ca8f51828b584bb51"
+      ]
+    ]
+  },
+  "2603.24682": {
+    "baseline": 2,
+    "papers": [
+      [
+        "1f46cc20892ae0606297ce20773c7c9798f6f4f3b9584b08819d30693f465fe3",
+        "cf15f14af868cf0d368580cf1fc142fb5d4ec8ebe2909b11afb5c81b9b945649",
+        "da0c41dd4f5cae3144988970f10c0f298612d18119d4cc8d0007dd5893900ccb"
+      ]
+    ]
+  },
   "2605.04141": {
     "baseline": 3,
     "papers": [
