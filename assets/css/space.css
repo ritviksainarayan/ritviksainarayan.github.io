@@ -454,6 +454,8 @@ a { color: inherit; }
 #panel:has(.research) .panel-header { background:var(--space-bg); }
 .citation-summary {
   display:flex; align-items:center; margin-left:auto;
+  min-height:2.25rem; padding:.25rem .82rem;
+  border:1px solid #314358; border-radius:2rem; background:#0a1019;
   color:#d8e4f1; font-variant-numeric:tabular-nums;
 }
 .citation-summary .metric {
@@ -461,7 +463,7 @@ a { color: inherit; }
   font:400 .91rem/1.18 var(--body); white-space:nowrap;
 }
 .citation-summary .metric + .metric {
-  border-left:1px solid #314358; padding-left:.85rem; margin-left:.85rem;
+  border-left:1px solid #314358; padding-left:.83rem; margin-left:.83rem;
 }
 .citation-summary strong { font:500 1.07rem/1.1 var(--heading); color:#9cdcff; }
 .panel-inner.research {
@@ -616,8 +618,9 @@ a { color: inherit; }
     padding:calc(.65rem + env(safe-area-inset-top)) 1rem .65rem;
     gap:.55rem; flex-wrap:wrap;
   }
+  .citation-summary { padding:.35rem .65rem; min-height:2.75rem; border-radius:.65rem; }
   .citation-summary .metric { flex-direction:column-reverse; align-items:center; font-size:.77rem; gap:.15rem; }
-  .citation-summary .metric + .metric { margin-left:.65rem; padding-left:.65rem; }
+  .citation-summary .metric + .metric { margin-left:.62rem; padding-left:.62rem; }
   .panel-body:has(.research) { padding-inline:clamp(10px,3.5vw,20px); }
   .paper { padding:clamp(12px,3.5vw,16px); gap:.94rem; }
   .paper-meta { font-size:.75rem; }
@@ -629,6 +632,11 @@ a { color: inherit; }
   .paper-plot.portrait { max-width:290px; }
   .plot-details { padding:.7rem 1rem .4rem; }
   .plot-details p { font-size:.84rem; }
+}
+@media (max-width:359px) {
+  .citation-summary { padding-inline:.5rem; }
+  .citation-summary .metric + .metric { margin-left:.45rem; padding-left:.45rem; }
+  #panel:has(.research) .back-btn { padding-inline:.6rem; }
 }
 @media (max-height:500px) and (orientation:landscape) {
   .plot-view { --frame:calc(94dvh - 94px); }
