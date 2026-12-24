@@ -452,6 +452,18 @@ a { color: inherit; }
   backdrop-filter:none;
 }
 #panel:has(.research) .panel-header { background:var(--space-bg); }
+.citation-summary {
+  display:flex; align-items:center; margin-left:auto;
+  color:#d8e4f1; font-variant-numeric:tabular-nums;
+}
+.citation-summary .metric {
+  display:flex; gap:.42rem; align-items:baseline;
+  font:400 .91rem/1.18 var(--body); white-space:nowrap;
+}
+.citation-summary .metric + .metric {
+  border-left:1px solid #314358; padding-left:.85rem; margin-left:.85rem;
+}
+.citation-summary strong { font:500 1.07rem/1.1 var(--heading); color:#9cdcff; }
 .panel-inner.research {
   --ice:#9cdcff;
   max-width:1170px;
@@ -596,10 +608,16 @@ a { color: inherit; }
   .topic { max-width:640px; margin-inline:auto; }
   .paper-plot figcaption { font-size:.83rem; }
 }
+@media (max-width:440px) {
+  #panel:has(.research) .panel-header :is(.panel-planet-dot,.panel-planet-name) { display:none; }
+}
 @media (max-width:680px) {
   #panel:has(.research) .panel-header {
     padding:calc(.65rem + env(safe-area-inset-top)) 1rem .65rem;
+    gap:.55rem; flex-wrap:wrap;
   }
+  .citation-summary .metric { flex-direction:column-reverse; align-items:center; font-size:.77rem; gap:.15rem; }
+  .citation-summary .metric + .metric { margin-left:.65rem; padding-left:.65rem; }
   .panel-body:has(.research) { padding-inline:clamp(10px,3.5vw,20px); }
   .paper { padding:clamp(12px,3.5vw,16px); gap:.94rem; }
   .paper-meta { font-size:.75rem; }

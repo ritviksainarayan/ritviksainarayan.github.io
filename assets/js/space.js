@@ -45,6 +45,7 @@ window.openPanel = function (key, origin, push = true) {
   panelDot.style.boxShadow  = `0 0 8px ${sec.dotColor}`;
   panelName.textContent      = sec.name;
 
+  panel.querySelector('.citation-summary')?.remove();
   panelBody.innerHTML = '';
   const inner = document.createElement('div');
   inner.className = 'panel-inner';
@@ -72,6 +73,7 @@ window.openPanel = function (key, origin, push = true) {
 };
 
 function dismissPanel() {
+  panel.querySelector('.citation-summary')?.remove();
   panel.querySelector('dialog[open]')?.close();
   panel.classList.remove('open');
   panel.inert = true;
@@ -139,13 +141,11 @@ function citationCounts() {
 }
 
 function showCitations(box, entry) {
-  if (!Number.isSafeInteger(entry?.count) || entry.count < 0 || !/^\d{4}-\d\d-\d\d$/.test(entry.updated)) return;
+  if (!entry) return;
   const date = new Date(entry.updated+'T00:00:00Z');
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10)!==entry.updated) return;
   const stamp = box.querySelector('time');
-  if (stamp.dateTime && stamp.dateTime > entry.updated) return;
-  const supplemented = Number.isSafeInteger(entry.verifiedCount) && entry.verifiedCount > entry.count;
-  const count = supplemented ? entry.verifiedCount : entry.count;
+  const count = entry.total;
+  const supplemented = count > entry.count;
   box.querySelector('strong').textContent = count.toLocaleString('en-US');
   box.querySelector('.citation-label').textContent = count === 1 ? 'citation' : 'citations';
   stamp.dateTime = entry.updated;
@@ -261,9 +261,15 @@ function renderResearch(el) {
   });
   const papers = topics.flatMap(t => t.papers);
   const counters = el.querySelectorAll('.citation-info');
-  counters.forEach((box, i) => showCitations(box, papers[i].citations));
-  citationCounts().then(counts => {
-    counters.forEach(box => showCitations(box, counts?.[box.dataset.arxiv]));
+  const summary = CitationSummary.mount(panel.querySelector('.panel-header'));
+  function updateCounts(feed) {
+    const records = papers.map(paper => CitationSummary.record(paper,feed));
+    counters.forEach((box,i) => showCitations(box,records[i]));
+    summary(records);
+  }
+  updateCounts();
+  citationCounts().then(feed => {
+    if (el.isConnected && feed) updateCounts(feed);
   });
 
   const viewer = el.querySelector('.plot-view');

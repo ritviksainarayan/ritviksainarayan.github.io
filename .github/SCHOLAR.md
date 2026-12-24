@@ -4,6 +4,12 @@
 
 The job writes [citations.json](https://raw.githubusercontent.com/ritviksainarayan/ritviksainarayan.github.io/scholar-citations/citations.json) to the dedicated scholar-citations branch with the built-in GitHub token. When configured, the Action uses one [SerpApi author query](https://serpapi.com/google-scholar-author-api) per refresh. It checks the public Scholar profile directly if the key is absent or the author response is incomplete. The site reads this small file when Research opens. Each paper's date records the last successful check, even if the count stayed the same. The count and date saved in the site are available offline.
 
+## Research header
+
+The Research header shows three all-time metrics from the same verified counts as the publication badges. Each versionless arXiv ID contributes once. The h-index is the largest number h for which at least h papers have h or more citations each. The i10-index counts papers with at least ten citations.
+
+Run `node --test .github/scripts/test_citations.cjs` to check the calculations, header and offline fallback.
+
 ## If an update is late
 
 The feed’s `_check` entry records the attempt date and any paper IDs that could not be verified. The job warns on an incomplete check and fails if any missing count is older than yesterday. Neither case replaces a previous count with zero. If Google returns a challenge, leave it for the next scheduled check. For a persistent mismatch, check the profile's article links and run the tests with `python3 -B -m unittest discover -s .github/scripts` on Python 3.10 or newer.

@@ -33,7 +33,7 @@ const researchTopics = [
         "citations": {
           "count": 3,
           "verifiedCount": 4,
-          "updated": "2026-12-23"
+          "updated": "2026-12-24"
         },
         "scholarCluster": "12841144354699666887"
       },
@@ -60,7 +60,7 @@ const researchTopics = [
         "summary": "We model a hierarchical white dwarf–planet–moon system after excitation of the planetary eccentricity. We compare the tidal migration timescales of the inner and outer orbits and derive the conditions for evection resonance. At separations where tidal decay is slow, the work done by the white dwarf near pericenter can approach the moon’s orbital binding energy.",
         "citations": {
           "count": 0,
-          "updated": "2026-12-22"
+          "updated": "2026-12-24"
         },
         "scholarCluster": "14949153967511430050"
       }
@@ -98,7 +98,8 @@ const researchTopics = [
         "summary": "We use the Roman Exposure Time Calculator to estimate the photometric precision achievable for Rosette members. Monte Carlo simulations incorporate nebular extinction and the intrinsic variability of young stars. Most simulated detections around M dwarfs require only two weeks of monitoring, providing a way to probe planetary radii and migration at an early evolutionary stage.",
         "citations": {
           "count": 2,
-          "updated": "2026-12-22"
+          "verifiedCount": 3,
+          "updated": "2026-12-24"
         },
         "scholarCluster": "16598133306937084460"
       },
@@ -146,7 +147,8 @@ const researchTopics = [
         "summary": "We combine radial velocities and transit photometry to characterize GJ 523 b, a sub-Neptune on a 17.75-day orbit. Gyrochronology of the host and comoving stars gives an age of 219 ± 81 Myr. The stellar rotation period, projected rotation velocity and radius constrain the stellar inclination. The combination of high density, youth and large obliquity challenges standard formation scenarios.",
         "citations": {
           "count": 2,
-          "updated": "2026-12-22"
+          "verifiedCount": 4,
+          "updated": "2026-12-24"
         },
         "scholarCluster": "6837159643729933715"
       }
@@ -190,7 +192,7 @@ const researchTopics = [
         "summary": "We combine WIYN and APOGEE-2 radial velocities with Gaia DR3 astrometry to reassess membership and orbital properties in this 6.4 ± 0.2 Gyr open cluster. The extended time series nearly doubles the previous survey baseline. The deficit of short-period giant binaries suggests that mass transfer may have produced some of the cluster’s blue stragglers and blue lurkers.",
         "citations": {
           "count": 10,
-          "updated": "2026-12-22"
+          "updated": "2026-12-24"
         },
         "scholarCluster": "11074937957698031041"
       },
@@ -228,7 +230,7 @@ const researchTopics = [
         "summary": "Dating a young A star directly is difficult because its position on the main sequence changes slowly. We use stars sharing KELT‑20’s space motion as independent age tracers. Radial velocities allow a full three-dimensional kinematic assessment for 19 candidates. The resulting age places an upper bound on the time available for orbital migration.",
         "citations": {
           "count": 7,
-          "updated": "2026-12-22"
+          "updated": "2026-12-24"
         },
         "scholarCluster": "13723815009768569698"
       },
@@ -261,7 +263,7 @@ const researchTopics = [
         "summary": "Previous age estimates for the Ursa Major moving group span 200 Myr to 1 Gyr. We select candidates using Gaia DR3 space motions and compare lithium depletion, stellar rotation and photometric variability. The three age distributions overlap, providing an age benchmark for the evolution of stellar activity and for planetary systems such as HD 63433.",
         "citations": {
           "count": 0,
-          "updated": "2026-12-22"
+          "updated": "2026-12-24"
         },
         "scholarCluster": "10599950082843269667"
       }
